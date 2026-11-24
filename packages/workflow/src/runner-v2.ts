@@ -56,6 +56,8 @@ interface TvV2Common {
   preferredLanguage?: string;
   /** Global quality preference ("high"/"medium"); undefined = 不限 (no guidance). */
   qualityPreference?: "high" | "medium";
+  /** User-authored standing selection preference (supersedes qualityPreference when non-empty). */
+  selectionPreference?: string;
   /** The run's drive brand ("pan115" | "quark") — selects brand-specific skill. */
   storageProvider?: string;
   /** assrt token (Settings → 字幕来源). Undefined = 字幕流程不触发。 */
@@ -90,6 +92,7 @@ function passthrough(input: TvV2Common): {
   maxSteps?: number;
   preferredLanguage?: string;
   qualityPreference?: "high" | "medium";
+  selectionPreference?: string;
   storageProvider?: string;
   assrtToken?: string;
   jevJudge?: JevJudge;
@@ -103,6 +106,7 @@ function passthrough(input: TvV2Common): {
     ...(input.maxSteps === undefined ? {} : { maxSteps: input.maxSteps }),
     ...(input.preferredLanguage === undefined ? {} : { preferredLanguage: input.preferredLanguage }),
     ...(input.qualityPreference === undefined ? {} : { qualityPreference: input.qualityPreference }),
+    ...(input.selectionPreference === undefined ? {} : { selectionPreference: input.selectionPreference }),
     ...(input.storageProvider === undefined ? {} : { storageProvider: input.storageProvider }),
     ...(input.assrtToken === undefined ? {} : { assrtToken: input.assrtToken }),
     ...(input.jevJudge === undefined ? {} : { jevJudge: input.jevJudge }),
@@ -823,6 +827,8 @@ export async function runType3MonitoringV2AndPersist(
     /** Episodes obtained on any of the account's drives. They count as had when the
      *  need is worked out, but are never written into this drive's records. */
     crossDriveObtained?: string[];
+    /** This account already published tracking_completed for the season. */
+    completionAlreadyNotified?: boolean;
   },
 ): Promise<BridgedV2Result> {
   const now = resolveNow(input);
@@ -848,6 +854,9 @@ export async function runType3MonitoringV2AndPersist(
     workflowRunId: input.workflowRun.id,
     // 实有 = the DB obtained marks; the need is aired − these (NOT a 115 scan).
     priorObtained: [...obtainedAnywhere],
+    ...(input.completionAlreadyNotified === undefined
+      ? {}
+      : { completionAlreadyNotified: input.completionAlreadyNotified }),
     now,
     onProgress: progressAndTraceSink({
       repository: input.repository,
@@ -1445,6 +1454,8 @@ export async function runMovieAcquisitionV2AndPersist(input: {
   preferredLanguage?: string;
   /** Global quality preference ("high"/"medium"); undefined = 不限 (no guidance). */
   qualityPreference?: "high" | "medium";
+  /** User-authored standing selection preference (supersedes qualityPreference when non-empty). */
+  selectionPreference?: string;
   /** The run's drive brand ("pan115" | "quark") — selects brand-specific skill. */
   storageProvider?: string;
   /** assrt token (Settings → 字幕来源). Undefined = 字幕流程不触发。 */
@@ -1489,6 +1500,7 @@ export async function runMovieAcquisitionV2AndPersist(input: {
     ...(input.maxSteps === undefined ? {} : { maxSteps: input.maxSteps }),
     ...(input.preferredLanguage === undefined ? {} : { preferredLanguage: input.preferredLanguage }),
     ...(input.qualityPreference === undefined ? {} : { qualityPreference: input.qualityPreference }),
+    ...(input.selectionPreference === undefined ? {} : { selectionPreference: input.selectionPreference }),
     ...(input.storageProvider === undefined ? {} : { storageProvider: input.storageProvider }),
     ...(input.assrtToken === undefined ? {} : { assrtToken: input.assrtToken }),
     ...(input.jevJudge === undefined ? {} : { jevJudge: input.jevJudge }),
